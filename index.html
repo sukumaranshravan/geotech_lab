@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geotechnical Engineering Lab Record</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--ac:#9a5b1e;--bd:#e3e0d8;--hd:#efe9dd;--in:#fffdf6}
+@media(prefers-color-scheme:dark){:root{--bg:#17181a;--card:#202225;--tx:#e8e6e1;--mut:#9ca3af;--ac:#e0a060;--bd:#33363a;--hd:#2a2c30;--in:#2b2a25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:980px;margin:auto;padding:0 20px}
+header{padding-top:44px;padding-bottom:20px}
+header h1{margin:0 0 6px;font-size:2rem;letter-spacing:-.02em}
+header p{margin:0 0 10px;color:var(--mut)}
+button{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:12px 0 32px}
+.idx a{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;text-decoration:none;color:inherit;transition:.15s}
+.idx a:hover{border-color:var(--ac);transform:translateY(-2px)}
+.idx b{font-size:1.4rem;color:var(--ac);min-width:28px}
+.idx small{display:block;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;margin-bottom:22px;scroll-margin-top:12px}
+section h2{margin:0 0 4px;font-size:1.3rem}
+section h2 span{color:var(--ac);margin-right:8px}
+h3{font-size:1rem;margin:18px 0 4px}
+.aim{color:var(--mut);margin:0 0 12px}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:5px 8px;border:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{background:var(--hd);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.kv td:first-child{white-space:normal}
+.kv td:last-child{width:130px}
+input{width:96px;font:inherit;font-size:.9rem;text-align:right;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--in);color:var(--tx)}
+input:focus{outline:2px solid var(--ac);border-color:transparent}
+.res{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.res div{background:var(--hd);border-radius:10px;padding:10px 14px;min-width:150px}
+.res small{display:block;color:var(--mut);font-size:.78rem}
+.res b{font-size:1.15rem}
+.note{background:var(--hd);border-left:4px solid var(--ac);padding:10px 14px;border-radius:6px;font-size:.9rem;margin:12px 0}
+svg{width:100%;height:auto;max-width:640px;display:block;margin:10px auto}
+svg text{fill:var(--tx);font-size:11px}
+svg .g{stroke:var(--bd)} svg .ln{stroke:var(--ac);fill:none;stroke-width:2.2} svg .pt{fill:var(--ac)}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:0 0 30px}
+@media print{button{display:none}input{border:none;background:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Geotechnical Engineering Lab Record</h1>
+  <p>Edit any shaded input cell. Results and graphs update instantly, and your entries are remembered in this browser.</p>
+  <button id="reset">Reset to original values</button>
+</header>
+<main>
+<nav class="idx">
+  <a href="#e1"><b>1</b><span>Grain Size Distribution<small>Sieve analysis</small></span></a>
+  <a href="#e2"><b>2</b><span>Sand Replacement<small>Field density</small></span></a>
+  <a href="#e3"><b>3</b><span>Liquid Limit<small>Atterberg limits</small></span></a>
+  <a href="#e4"><b>4</b><span>Falling Head Permeability<small>Fine-grained soils</small></span></a>
+  <a href="#e5"><b>5</b><span>Constant Head Permeability<small>Coarse-grained soils</small></span></a>
+  <a href="#e6"><b>6</b><span>Compaction Curve<small>Standard Proctor, MDD and OMC</small></span></a>
+</nav>
+<div id="app"></div>
+</main>
+<footer>Geotechnical Engineering Laboratory · Record Index</footer>
+
+<script>
+const $=id=>document.getElementById(id), KEY="gt-lab-record-v1";
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
+const inp=(id,v)=>`<input type="number" step="any" id="${id}" value="${v==null?'':v}">`;
+const out=(id)=>`<span id="${id}">–</span>`;
+const set=(id,t)=>{$(id).innerHTML=t};
+const f=(x,d=3)=>x==null||!isFinite(x)?"–":x.toFixed(d);
+const sci=x=>{if(x==null||!isFinite(x)||x<=0)return "–";const e=Math.floor(Math.log10(x));return (x/10**e).toFixed(3)+" × 10<sup>"+e+"</sup>"};
+const row=(cells)=>"<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>";
+const tbl=(head,rows)=>`<div class="tw"><table><thead><tr>${head.map(h=>"<th>"+h+"</th>").join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const kv=(pairs)=>`<div class="tw"><table class="kv"><tbody>${pairs.map(p=>row(p)).join("")}</tbody></table></div>`;
+const res=(pairs)=>`<div class="res">${pairs.map(p=>`<div><small>${p[0]}</small><b>${p[1]}</b></div>`).join("")}</div>`;
+
+/* ---------- default data (from your Excel sheet) ---------- */
+const SV=[[4.75,334],[2.36,186],[1.18,133],[0.6,108],[0.425,81],[0.3,53],[0.15,46],[0.09,37],[0.075,14]];
+const FH=[[50,40,120],[48,38,130],[52,42,115]];
+const CH=[[45,60,448],[45,60,456],[45,60,452]];
+const CP=[[6440,8],[6630,10],[6850,12],[7120,14],[6920,16],[6720,18]];
+
+/* ---------- build page ---------- */
+function build(){
+$("app").innerHTML=`
+<section id="e1"><h2><span>1</span>Grain Size Distribution</h2>
+<p class="aim">Sieve analysis. Total mass is the sum of all retained masses plus the pan.</p>
+${tbl(["Sl. No","Sieve size (mm)","Retained (g)","% Retained","Cum. % retained","% Finer"],
+ SV.map((s,i)=>row([i+1,inp("s"+i,s[0]),inp("r"+i,s[1]),out("gp"+i),out("gc"+i),out("gf"+i)])).concat([row(["","Pan",inp("pan",8),"","",""])]))}
+<div id="r1"></div><svg id="c1" viewBox="0 0 640 340"></svg></section>
+
+<section id="e2"><h2><span>2</span>Sand Replacement Method</h2>
+<p class="aim">In-situ density of soil.</p>
+<h3>A. Calibration: bulk density of sand</h3>
+${kv([["Inside diameter of container, d (cm)",inp("d",10)],["Inside height of container, h (cm)",inp("h",15)],["Volume of container, Vc (cm³)",out("Vc")],
+["Mass of cylinder full of sand, M1 (g)",inp("M1",7476)],["Mass after pouring on tray, M′ (g)",inp("Mp1",7108)],["Mass of cone, M2 = M1 − M′ (g)",out("M2")],
+["Mass after pouring into container, M3 (g)",inp("M3",5457)],["Mass of sand in container, Mc = M1 − M3 − M2 (g)",out("Mc")]])}
+<div id="r2a"></div>
+<h3>B. Soil from the field pit</h3>
+${kv([["Mass of wet soil from pit, Msoil (g)",inp("Ms",3105)],["Mass of cylinder after pouring into pit, M4 (g)",inp("M4",4590)],
+["Mass of sand in pit, Mp = M1 − M4 − M2 (g)",out("Mpit")],["Volume of pit, Vp = Mp / ρsand (cm³)",out("Vp")]])}
+<div id="r2b"></div>
+<h3>C. Water content</h3>
+${tbl(["","Trial 1","Trial 2"],[row(["Mass of container, A (g)",inp("wa0"),inp("wa1")]),row(["Container + wet soil, B (g)",inp("wb0"),inp("wb1")]),row(["Container + dry soil, C (g)",inp("wc0"),inp("wc1")]),row(["Water content (%)",out("ww0"),out("ww1")])])}
+<div id="r2c"></div></section>
+
+<section id="e3"><h2><span>3</span>Liquid Limit</h2>
+<p class="aim">Casagrande method. w = (B − C)/(C − A) × 100. The liquid limit is read at 25 blows from the best-fit line of w against log N.</p>
+${tbl(["Trial","No. of blows N","Container A (g)","Cont. + wet soil B (g)","Cont. + dry soil C (g)","Water content (%)"],
+ [0,1,2,3].map(i=>row([i+1,inp("ln"+i),inp("la"+i),inp("lb"+i),inp("lc"+i),out("lw"+i)])))}
+<div id="r3"></div><svg id="c3" viewBox="0 0 640 340"></svg></section>
+
+<section id="e4"><h2><span>4</span>Falling Head Permeability Test</h2>
+<p class="aim">k = 2.303 · (a·L)/(A·t) · log₁₀(h₁/h₂)</p>
+${kv([["Stand pipe diameter (cm)",inp("fd",1)],["Stand pipe area, a (cm²)",out("fa")],["Sample diameter (cm)",inp("fD",10)],["Sample area, A (cm²)",out("fA")],["Sample length, L (cm)",inp("fL",12.7)]])}
+${tbl(["Trial","h₁ (cm)","h₂ (cm)","Time t (s)","k (cm/s)"],FH.map((r,i)=>row([i+1,inp("fh1"+i,r[0]),inp("fh2"+i,r[1]),inp("ft"+i,r[2]),out("fk"+i)])))}
+<div id="r4"></div></section>
+
+<section id="e5"><h2><span>5</span>Constant Head Permeability Test</h2>
+<p class="aim">k = (Q · L)/(A · h · t)</p>
+${kv([["Length of sample, L (cm)",inp("cL",12.7)],["Diameter of mould, D (cm)",inp("cD",10)],["Area of sample, A (cm²)",out("cA")]])}
+${tbl(["Sl. No","Head h (cm)","Time t (s)","Volume Q (cm³)","k (cm/s)"],CH.map((r,i)=>row([i+1,inp("ch"+i,r[0]),inp("ct"+i,r[1]),inp("cq"+i,r[2]),out("ck"+i)])))}
+<div id="r5"></div>
+<div class="note">Your original Excel sheet showed k = 0.0215 and 0.1674 for trials 2 and 3, which look like a wrong cell reference. This page applies the formula to every row.</div></section>
+
+<section id="e6"><h2><span>6</span>Compaction Test (Proctor)</h2>
+<p class="aim">Dry density = bulk density / (1 + w/100). MDD and OMC are taken from the peak point.</p>
+${kv([["Mould diameter (cm)",inp("pD",10)],["Mould height (cm)",inp("pH",12.73)],["Volume of mould (cm³)",out("pV")],["Mass of empty mould (g)",inp("pM",4500)]])}
+${tbl(["Sl. No","Wet soil + mould (g)","Water content (%)","Wet soil (g)","Bulk density (g/cm³)","Dry density (g/cm³)"],CP.map((r,i)=>row([i+1,inp("pm"+i,r[0]),inp("pw"+i,r[1]),out("pt"+i),out("pb"+i),out("pd"+i)])))}
+<div id="r6"></div><svg id="c6" viewBox="0 0 640 340"></svg></section>`;
+}
+
+/* ---------- chart ---------- */
+function chart(id,{xs,ys,xl,yl,pts,xlog,xt,yt,mark}){
+  const W=640,H=340,L=56,R=20,T=16,B=48;
+  const X=xlog?v=>L+(Math.log10(v)-Math.log10(xs[0]))/(Math.log10(xs[1])-Math.log10(xs[0]))*(W-L-R):v=>L+(v-xs[0])/(xs[1]-xs[0])*(W-L-R);
+  const Y=v=>H-B-(v-ys[0])/(ys[1]-ys[0])*(H-B-T);
+  let s="";
+  xt.forEach(v=>s+=`<line class="g" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}"/><text x="${X(v)}" y="${H-B+16}" text-anchor="middle">${v}</text>`);
+  yt.forEach(v=>s+=`<line class="g" y1="${Y(v)}" y2="${Y(v)}" x1="${L}" x2="${W-R}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+  s+=`<text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle">${xl}</text><text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${yl}</text>`;
+  const p=pts.filter(q=>q[0]>=xs[0]&&q[0]<=xs[1]);
+  s+=`<polyline class="ln" points="${p.map(q=>X(q[0])+","+Y(q[1])).join(" ")}"/>`+p.map(q=>`<circle class="pt" cx="${X(q[0])}" cy="${Y(q[1])}" r="3.5"/>`).join("");
+  if(mark)s+=mark(X,Y);
+  $(id).innerHTML=s;
+}
+
+/* ---------- calculations ---------- */
+function calc(){
+  /* 1 */
+  const rows=SV.map((_,i)=>({d:num("s"+i),w:num("r"+i)})), pan=num("pan")||0;
+  const total=rows.reduce((a,r)=>a+(r.w||0),0)+pan; let cum=0; const g=[];
+  rows.forEach((r,i)=>{ if(r.w==null||!total){["gp","gc","gf"].forEach(k=>set(k+i,"–"));return;}
+    const p=r.w/total*100; cum+=p; set("gp"+i,f(p,1));set("gc"+i,f(cum,1));set("gf"+i,f(100-cum,1)); if(r.d>0)g.push({d:r.d,f:100-cum});});
+  g.sort((a,b)=>b.d-a.d);
+  const Dx=P=>{for(let i=0;i<g.length-1;i++){const a=g[i],b=g[i+1];if(a.f>=P&&b.f<=P&&a.f!==b.f){const t=(a.f-P)/(a.f-b.f);return 10**(Math.log10(a.d)+t*(Math.log10(b.d)-Math.log10(a.d)))}}return null};
+  const D10=Dx(10),D30=Dx(30),D60=Dx(60),Cu=D60/D10,Cc=D30*D30/(D60*D10);
+  const gr=isFinite(Cu)&&isFinite(Cc)?((Cu>=6&&Cc>=1&&Cc<=3)?"Well graded":"Poorly graded"):"–";
+  set("r1",res([["Total mass",f(total,0)+" g"],["D₁₀",f(D10)+" mm"],["D₃₀",f(D30)+" mm"],["D₆₀",f(D60,2)+" mm"],["Cu",f(Cu,2)],["Cc",f(Cc,2)],["Gradation*",gr]])+`<p class="aim">*Cu ≥ 6 and 1 ≤ Cc ≤ 3 for sand = well graded.</p>`);
+  chart("c1",{xs:[0.05,10],ys:[0,100],xl:"Particle size (mm, log scale)",yl:"% Finer",xlog:true,xt:[0.05,0.1,0.5,1,5,10],yt:[0,20,40,60,80,100],pts:g.map(r=>[r.d,r.f])});
+
+  /* 2 */
+  const d=num("d"),h=num("h"),M1=num("M1"),Mp1=num("Mp1"),M3=num("M3"),Ms=num("Ms"),M4=num("M4");
+  const Vc=3.14/4*d*d*h, M2=M1-Mp1, Mc=M1-M3-M2, rs=Mc/Vc, Mpit=M1-M4-M2, Vp=Mpit/rs, rsoil=Ms/Vp;
+  set("Vc",f(Vc,1));set("M2",f(M2,0));set("Mc",f(Mc,0));set("Mpit",f(Mpit,0));set("Vp",f(Vp,2));
+  set("r2a",res([["Bulk density of sand",f(rs)+" g/cm³"],["in kg/m³",f(rs*1000,1)]]));
+  const ws=[0,1].map(i=>{const A=num("wa"+i),B=num("wb"+i),C=num("wc"+i);const w=(B-C)/(C-A)*100;set("ww"+i,f(w,2));return w}).filter(isFinite);
+  const wm=ws.length?ws.reduce((a,b)=>a+b)/ws.length:null;
+  set("r2b",res([["Bulk density of soil, ρsoil",f(rsoil)+" g/cm³"],["in kg/m³",f(rsoil*1000,1)]]));
+  set("r2c",res([["Mean water content, w",wm==null?"– (enter A, B, C)":f(wm,2)+" %"],["Dry density, ρd = ρsoil/(1+w)",wm==null?"–":f(rsoil/(1+wm/100))+" g/cm³"]]));
+
+  /* 3 */
+  const lp=[];
+  [0,1,2,3].forEach(i=>{const A=num("la"+i),B=num("lb"+i),C=num("lc"+i),N=num("ln"+i);const w=(B-C)/(C-A)*100;set("lw"+i,f(w,2));if(isFinite(w)&&N>0)lp.push([N,w]);});
+  let LL=null;
+  if(lp.length>=2){const n=lp.length,xs=lp.map(p=>Math.log10(p[0])),ys=lp.map(p=>p[1]);
+    const sx=xs.reduce((a,b)=>a+b),sy=ys.reduce((a,b)=>a+b),sxy=xs.reduce((a,x,i)=>a+x*ys[i],0),sxx=xs.reduce((a,x)=>a+x*x,0);
+    const b=(n*sxy-sx*sy)/(n*sxx-sx*sx),a=(sy-b*sx)/n;LL=a+b*Math.log10(25);}
+  set("r3",res([["Liquid limit (at 25 blows)",LL==null?"– (needs 2+ trials)":f(LL,1)+" %"]]));
+  chart("c3",{xs:[10,100],ys:[0,80],xl:"Number of blows (log scale)",yl:"Water content (%)",xlog:true,xt:[10,20,25,30,50,100],yt:[0,20,40,60,80],
+    pts:lp.slice().sort((a,b)=>a[0]-b[0]),
+    mark:(X,Y)=>LL==null?"":`<line class="g" stroke-dasharray="4 3" x1="${X(25)}" x2="${X(25)}" y1="${Y(0)}" y2="${Y(Math.min(80,Math.max(0,LL)))}"/><text x="${X(25)+6}" y="${Y(Math.min(80,Math.max(0,LL)))-6}">LL ${f(LL,1)}%</text>`});
+
+  /* 4 */
+  const fd=num("fd"),fD=num("fD"),fL=num("fL"),fa=3.14/4*fd*fd,fA=3.14/4*fD*fD;
+  set("fa",f(fa,3));set("fA",f(fA,2));
+  const fk=[0,1,2].map(i=>{const k=2.303*fa*fL/(fA*num("ft"+i))*Math.log10(num("fh1"+i)/num("fh2"+i));set("fk"+i,sci(k));return k}).filter(isFinite);
+  set("r4",res([["Average k",fk.length?sci(fk.reduce((a,b)=>a+b)/fk.length)+" cm/s":"–"]]));
+
+  /* 5 */
+  const cL=num("cL"),cD=num("cD"),cA=3.14/4*cD*cD; set("cA",f(cA,2));
+  const ck=[0,1,2].map(i=>{const k=num("cq"+i)*cL/(cA*num("ch"+i)*num("ct"+i));set("ck"+i,sci(k));return k}).filter(isFinite);
+  set("r5",res([["Average k",ck.length?sci(ck.reduce((a,b)=>a+b)/ck.length)+" cm/s":"–"]]));
+
+  /* 6 */
+  const pD=num("pD"),pH=num("pH"),pM=num("pM"),pV=3.14/4*pD*pD*pH; set("pV",f(pV,3));
+  const cp=[];
+  CP.forEach((_,i)=>{const m=num("pm"+i),w=num("pw"+i),wt=m-pM,b=wt/pV,dd=b/(1+w/100);
+    set("pt"+i,f(wt,0));set("pb"+i,f(b));set("pd"+i,f(dd)); if(isFinite(dd))cp.push([w,dd]);});
+  const pk=cp.reduce((m,o)=>!m||o[1]>m[1]?o:m,null);
+  set("r6",res([["Max dry density (MDD)",pk?f(pk[1])+" g/cm³":"–"],["Optimum moisture content (OMC)",pk?pk[0]+" %":"–"]]));
+  const ymin=cp.length?Math.floor(Math.min(...cp.map(p=>p[1]))*5-1)/5:1.6, ymax=cp.length?Math.ceil(Math.max(...cp.map(p=>p[1]))*5+1)/5:2.4;
+  const yt=[];for(let v=ymin;v<=ymax+1e-9;v+=0.2)yt.push(+v.toFixed(1));
+  chart("c6",{xs:[6,20],ys:[ymin,ymax],xl:"Water content (%)",yl:"Dry density (g/cm³)",xt:[6,8,10,12,14,16,18,20],yt,pts:cp.slice().sort((a,b)=>a[0]-b[0]),
+    mark:(X,Y)=>pk?`<line class="g" stroke-dasharray="4 3" x1="${X(pk[0])}" x2="${X(pk[0])}" y1="${Y(pk[1])}" y2="${Y(ymin)}"/><text x="${X(pk[0])+8}" y="${Y(pk[1])-8}">MDD ${f(pk[1],2)}, OMC ${pk[0]}%</text>`:""});
+}
+
+/* ---------- save / load ---------- */
+function save(){try{const o={};document.querySelectorAll("input").forEach(i=>o[i.id]=i.value);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(const k in o)if($(k))$(k).value=o[k];}catch(e){}}
+build();load();calc();
+document.addEventListener("input",()=>{calc();save();});
+$("reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){};build();calc();};
+</script>
+</body>
+</html>
