@@ -50,7 +50,7 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:0 0 30px}
 <header>
   <h1>Geotechnical Engineering Lab Record</h1>
   <p>Edit any shaded input cell. Results and graphs update instantly, and your entries are remembered in this browser.</p>
-  <button id="reset">Reset to original values</button>
+  <button id="reset">Reset to original values</button> <button id="clear">Clear all inputs</button>
 </header>
 <main>
 <nav class="idx">
@@ -214,6 +214,7 @@ function save(){try{const o={};document.querySelectorAll("input").forEach(i=>o[i
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(const k in o)if($(k))$(k).value=o[k];}catch(e){}}
 build();load();calc();
 document.addEventListener("input",()=>{calc();save();});
+$("clear").onclick=()=>{if(!confirm("Clear all input values?"))return;document.querySelectorAll("input").forEach(i=>i.value="");calc();save();};
 $("reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){};build();calc();};
 </script>
 </body>
